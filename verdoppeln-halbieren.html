@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verdoppeln & Halbieren – Blitzrechnen</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .mode-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .mode-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 2px solid var(--border-color);
+      background: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="nav-header">
+    <a href="index.html" class="back-link">← Zur Übersicht</a>
+    <div class="stars-badge">⭐ <span id="global-stars-count">0</span></div>
+  </div>
+
+  <div class="container">
+    <header>
+      <h1>🪞 Verdoppeln & Halbieren</h1>
+      <p class="subtitle" id="task-subtitle">Das Doppelte und die Hälfte mit dem Spiegelbild erkennen!</p>
+    </header>
+
+    <div class="mode-toggle">
+      <button class="mode-btn active" data-mode="gemischt">🎲 Gemischt</button>
+      <button class="mode-btn" data-mode="verdoppeln">➕ Verdoppeln</button>
+      <button class="mode-btn" data-mode="halbieren">✂️ Halbieren</button>
+    </div>
+
+    <div class="score-board">
+      <div class="score-item">
+        <span>Richtig</span>
+        <span class="val" id="correct-count">0</span>
+      </div>
+      <div class="score-item">
+        <span>Serie 🔥</span>
+        <span class="val" id="streak-count">0</span>
+      </div>
+      <div class="score-item">
+        <span>Gesamt</span>
+        <span class="val" id="total-count">0</span>
+      </div>
+    </div>
+
+    <!-- 20er Feld: Oben N blaue, Unten N rote -->
+    <div class="field-frame">
+      <div class="field-row" id="row-1"></div>
+      <div class="field-row" id="row-2"></div>
+    </div>
+
+    <!-- Gleichung -->
+    <div class="equation" id="equation-container">
+      <!-- Dynamically filled depending on mode -->
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="check-btn">Prüfen</button>
+      <button class="btn btn-secondary" id="next-btn">Neue Aufgabe</button>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    let modeSetting = 'gemischt'; // 'gemischt', 'verdoppeln', 'halbieren'
+    let currentTaskType = 'verdoppeln'; // 'verdoppeln' or 'halbieren'
+    let halfNumber = 4; // 1 to 10
+    let correctTotal = 0;
+    let currentStreak = 0;
+    let totalAttempts = 0;
+    let isTaskAnswered = false;
+
+    const row1 = document.getElementById('row-1');
+    const row2 = document.getElementById('row-2');
+    const equationContainer = document.getElementById('equation-container');
+    const feedback = document.getElementById('feedback');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const modeBtns = document.querySelectorAll('.mode-btn');
+
+    const correctCountEl = document.getElementById('correct-count');
+    const streakCountEl = document.getElementById('streak-count');
+    const totalCountEl = document.getElementById('total-count');
+
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        modeBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        modeSetting = btn.dataset.mode;
+        generateNewTask();
+      });
+    });
+
+    function createRow(container, count, colorClass) {
+      container.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        if (i === 5) {
+          const gap = document.createElement('div');
+          gap.className = 'group-gap';
+          container.appendChild(gap);
+        }
+
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+        if (i < count) {
+          dot.classList.add(colorClass);
+        } else {
+          dot.classList.add('empty');
+        }
+        container.appendChild(dot);
+      }
+    }
+
+    function generateNewTask() {
+      if (modeSetting === 'gemischt') {
+        currentTaskType = Math.random() > 0.5 ? 'verdoppeln' : 'halbieren';
+      } else {
+        currentTaskType = modeSetting;
+      }
+
+      let newHalf;
+      do {
+        newHalf = Math.floor(Math.random() * 10) + 1; // 1 bis 10
+      } while (newHalf === halfNumber);
+      halfNumber = newHalf;
+
+      isTaskAnswered = false;
+
+      // Oben blau, unten rot
+      createRow(row1, halfNumber, 'blue');
+      createRow(row2, halfNumber, 'red');
+
+      // Gleichung aufbauen
+      if (currentTaskType === 'verdoppeln') {
+        equationContainer.innerHTML = `
+          <div class="input-wrapper">
+            <div class="badge-val" style="color: var(--blue-dot-dark); border-color: var(--blue-dot);">${halfNumber}</div>
+            <span class="input-label label-blue">Oben</span>
+          </div>
+          <span class="math-symbol">+</span>
+          <div class="input-wrapper">
+            <div class="badge-val" style="color: var(--red-dot-dark); border-color: var(--red-dot);">${halfNumber}</div>
+            <span class="input-label label-red">Unten</span>
+          </div>
+          <span class="math-symbol">=</span>
+          <div class="input-wrapper">
+            <input 
+              type="number" 
+              id="answer-input" 
+              class="input-box" 
+              min="2" 
+              max="20" 
+              placeholder="?" 
+              autocomplete="off" 
+              inputmode="numeric"
+              aria-label="Doppeltes Ergebnis"
+            >
+            <span class="input-label">Doppeltes</span>
+          </div>
+        `;
+      } else {
+        const full = halfNumber * 2;
+        equationContainer.innerHTML = `
+          <span class="math-symbol">Die Hälfte von</span>
+          <div class="input-wrapper">
+            <div class="badge-val">${full}</div>
+            <span class="input-label">Gesamt</span>
+          </div>
+          <span class="math-symbol">ist</span>
+          <div class="input-wrapper">
+            <input 
+              type="number" 
+              id="answer-input" 
+              class="input-box blue-box" 
+              min="1" 
+              max="10" 
+              placeholder="?" 
+              autocomplete="off" 
+              inputmode="numeric"
+              aria-label="Die Hälfte"
+            >
+            <span class="input-label label-blue">Hälfte</span>
+          </div>
+        `;
+      }
+
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+
+      const input = document.getElementById('answer-input');
+      input.focus();
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          checkAnswer();
+        }
+      });
+    }
+
+    function checkAnswer() {
+      if (isTaskAnswered) {
+        generateNewTask();
+        return;
+      }
+
+      const input = document.getElementById('answer-input');
+      const userVal = parseInt(input.value, 10);
+
+      if (isNaN(userVal)) {
+        feedback.textContent = '⚠️ Bitte trage das Ergebnis ein!';
+        feedback.className = 'feedback error';
+        sounds.playError();
+        return;
+      }
+
+      totalAttempts++;
+      totalCountEl.textContent = totalAttempts;
+
+      const expected = (currentTaskType === 'verdoppeln') ? (halfNumber * 2) : halfNumber;
+
+      if (userVal === expected) {
+        correctTotal++;
+        currentStreak++;
+        correctCountEl.textContent = correctTotal;
+        streakCountEl.textContent = currentStreak;
+
+        recordTaskSolved('verdoppeln_halbieren');
+        sounds.playSuccess();
+
+        if (currentTaskType === 'verdoppeln') {
+          feedback.textContent = `🎉 Klasse! Das Doppelte von ${halfNumber} ist ${expected}!`;
+        } else {
+          feedback.textContent = `🎉 Super! Die Hälfte von ${halfNumber * 2} ist ${expected}!`;
+        }
+        feedback.className = 'feedback success';
+        isTaskAnswered = true;
+
+        setTimeout(() => {
+          if (isTaskAnswered) {
+            generateNewTask();
+          }
+        }, 1300);
+      } else {
+        currentStreak = 0;
+        streakCountEl.textContent = currentStreak;
+        sounds.playError();
+
+        feedback.textContent = `❌ Nicht ganz. Schau dir die beiden Reihen noch einmal an!`;
+        feedback.className = 'feedback error';
+      }
+    }
+
+    checkBtn.addEventListener('click', checkAnswer);
+    nextBtn.addEventListener('click', generateNewTask);
+
+    generateNewTask();
+  </script>
+</body>
+</html>

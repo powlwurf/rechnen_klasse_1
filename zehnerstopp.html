@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Über die 10 (Zehnerstopp) – Blitzrechnen</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .step-box {
+      background: #f8fafc;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 24px;
+      display: inline-block;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 8px 0;
+    }
+
+    .step-input {
+      width: 58px;
+      height: 58px;
+      font-size: 1.8rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="nav-header">
+    <a href="index.html" class="back-link">← Zur Übersicht</a>
+    <div class="stars-badge">⭐ <span id="global-stars-count">0</span></div>
+  </div>
+
+  <div class="container">
+    <header>
+      <h1>🛑 Über die 10 (Zehnerstopp)</h1>
+      <p class="subtitle">Schrittweises Rechnen über den Zehner: Erst bis zur 10, dann weiter!</p>
+    </header>
+
+    <div class="score-board">
+      <div class="score-item">
+        <span>Richtig</span>
+        <span class="val" id="correct-count">0</span>
+      </div>
+      <div class="score-item">
+        <span>Serie 🔥</span>
+        <span class="val" id="streak-count">0</span>
+      </div>
+      <div class="score-item">
+        <span>Gesamt</span>
+        <span class="val" id="total-count">0</span>
+      </div>
+    </div>
+
+    <!-- 20er Feld: Zeigt den Übergang visualisiert -->
+    <div class="field-frame">
+      <div class="field-row" id="row-1"></div>
+      <div class="field-row" id="row-2"></div>
+    </div>
+
+    <!-- Hauptaufgabe -->
+    <div class="equation">
+      <span id="main-problem" class="math-symbol">8 + 5 = ?</span>
+    </div>
+
+    <!-- Schrittweises Rechnen -->
+    <div class="step-box">
+      <!-- Schritt 1: Bis zur 10 -->
+      <div class="step-row">
+        <span id="step1-text">8 + </span>
+        <input 
+          type="number" 
+          id="step1-input" 
+          class="input-box blue-box step-input" 
+          placeholder="?" 
+          autocomplete="off" 
+          inputmode="numeric"
+          aria-label="Schritt bis 10"
+        >
+        <span>= 10</span>
+      </div>
+
+      <!-- Schritt 2: Von der 10 zum Ergebnis -->
+      <div class="step-row">
+        <span>10 + </span>
+        <input 
+          type="number" 
+          id="step2-input" 
+          class="input-box red-box step-input" 
+          placeholder="?" 
+          autocomplete="off" 
+          inputmode="numeric"
+          aria-label="Rest nach 10"
+        >
+        <span>= </span>
+        <input 
+          type="number" 
+          id="final-input" 
+          class="input-box step-input" 
+          placeholder="?" 
+          autocomplete="off" 
+          inputmode="numeric"
+          aria-label="Endergebnis"
+        >
+      </div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="check-btn">Prüfen</button>
+      <button class="btn btn-secondary" id="next-btn">Neue Aufgabe</button>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    let numA = 8; // 6 to 9
+    let numB = 5; // such that numA + numB between 11 and 18
+    let toTen = 2; // 10 - numA
+    let rest = 3;  // numB - toTen
+    let correctTotal = 0;
+    let currentStreak = 0;
+    let totalAttempts = 0;
+    let isTaskAnswered = false;
+
+    const row1 = document.getElementById('row-1');
+    const row2 = document.getElementById('row-2');
+    const mainProblem = document.getElementById('main-problem');
+    const step1Text = document.getElementById('step1-text');
+    const step1Input = document.getElementById('step1-input');
+    const step2Input = document.getElementById('step2-input');
+    const finalInput = document.getElementById('final-input');
+    const feedback = document.getElementById('feedback');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+
+    const correctCountEl = document.getElementById('correct-count');
+    const streakCountEl = document.getElementById('streak-count');
+    const totalCountEl = document.getElementById('total-count');
+
+    function createRow(container, startIndex) {
+      container.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        if (i === 5) {
+          const gap = document.createElement('div');
+          gap.className = 'group-gap';
+          container.appendChild(gap);
+        }
+
+        const dotIndex = startIndex + i;
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+
+        if (dotIndex < numA) {
+          dot.classList.add('blue'); // Ausgangsmenge
+        } else if (dotIndex < 10) {
+          dot.classList.add('blue'); // Bis 10 ergänzt (hellblau/blau)
+          dot.style.opacity = '0.65';
+        } else if (dotIndex < 10 + rest) {
+          dot.classList.add('red'); // Rest in der 2. Zeile
+        } else {
+          dot.classList.add('empty');
+        }
+        container.appendChild(dot);
+      }
+    }
+
+    function generateNewTask() {
+      // numA: 6, 7, 8 oder 9
+      numA = Math.floor(Math.random() * 4) + 6;
+      toTen = 10 - numA;
+      // numB: min toTen + 1, max 9 (damit Summe <= 18)
+      rest = Math.floor(Math.random() * 5) + 1; // 1..5
+      numB = toTen + rest;
+      isTaskAnswered = false;
+
+      mainProblem.textContent = `${numA} + ${numB} = ?`;
+      step1Text.textContent = `${numA} + `;
+
+      createRow(row1, 0);
+      createRow(row2, 10);
+
+      step1Input.value = '';
+      step2Input.value = '';
+      finalInput.value = '';
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+
+      step1Input.focus();
+    }
+
+    function checkAnswer() {
+      if (isTaskAnswered) {
+        generateNewTask();
+        return;
+      }
+
+      const userStep1 = parseInt(step1Input.value, 10);
+      const userStep2 = parseInt(step2Input.value, 10);
+      const userFinal = parseInt(finalInput.value, 10);
+
+      if (isNaN(userStep1) || isNaN(userStep2) || isNaN(userFinal)) {
+        feedback.textContent = '⚠️ Bitte fülle alle Zwischenschritte aus!';
+        feedback.className = 'feedback error';
+        sounds.playError();
+        return;
+      }
+
+      totalAttempts++;
+      totalCountEl.textContent = totalAttempts;
+
+      const isStep1Correct = userStep1 === toTen;
+      const isStep2Correct = userStep2 === rest;
+      const isFinalCorrect = userFinal === numA + numB;
+
+      if (isStep1Correct && isStep2Correct && isFinalCorrect) {
+        correctTotal++;
+        currentStreak++;
+        correctCountEl.textContent = correctTotal;
+        streakCountEl.textContent = currentStreak;
+
+        recordTaskSolved('zehnerstopp');
+        sounds.playSuccess();
+
+        feedback.textContent = `🎉 Perfekt gerechnet! ${numA} + ${toTen} = 10, und 10 + ${rest} = ${numA + numB}!`;
+        feedback.className = 'feedback success';
+        isTaskAnswered = true;
+
+        setTimeout(() => {
+          if (isTaskAnswered) {
+            generateNewTask();
+          }
+        }, 1500);
+      } else {
+        currentStreak = 0;
+        streakCountEl.textContent = currentStreak;
+        sounds.playError();
+
+        if (!isStep1Correct) {
+          feedback.textContent = `❌ Wie viel fehlt von ${numA} bis zur 10?`;
+        } else if (!isStep2Correct) {
+          feedback.textContent = `❌ Von den ${numB} hast du schon ${toTen} zur 10 gepackt. Wie viel bleibt noch übrig?`;
+        } else {
+          feedback.textContent = `❌ 10 + ${rest} ergibt nicht ${userFinal}.`;
+        }
+        feedback.className = 'feedback error';
+      }
+    }
+
+    checkBtn.addEventListener('click', checkAnswer);
+    nextBtn.addEventListener('click', generateNewTask);
+
+    step1Input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') step2Input.focus();
+    });
+
+    step2Input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') finalInput.focus();
+    });
+
+    finalInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkAnswer();
+    });
+
+    generateNewTask();
+  </script>
+</body>
+</html>

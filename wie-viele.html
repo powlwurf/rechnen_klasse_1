@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wie viele? – Blitzrechnen</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .timer-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 2px solid var(--border-color);
+      background: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .timer-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .field-wrapper {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 24px;
+    }
+
+    .field-cover {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #334155;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 1.2rem;
+      z-index: 10;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .field-cover.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .field-cover span.hint {
+      font-size: 0.9rem;
+      font-weight: normal;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="nav-header">
+    <a href="index.html" class="back-link">← Zur Übersicht</a>
+    <div class="stars-badge">⭐ <span id="global-stars-count">0</span></div>
+  </div>
+
+  <div class="container">
+    <header>
+      <h1>👀 Wie viele?</h1>
+      <p class="subtitle">Wie viele blaue Punkte siehst du auf dem 20er-Feld?</p>
+    </header>
+
+    <div class="timer-controls">
+      <button class="timer-btn active" data-time="0">👁️ Immer sichtbar</button>
+      <button class="timer-btn" data-time="3000">⏱️ 3 Sekunden</button>
+      <button class="timer-btn" data-time="1800">⚡ 2 Sekunden</button>
+      <button class="timer-btn" data-time="1000">🔥 1 Sekunde (Blitz!)</button>
+    </div>
+
+    <div class="score-board">
+      <div class="score-item">
+        <span>Richtig</span>
+        <span class="val" id="correct-count">0</span>
+      </div>
+      <div class="score-item">
+        <span>Serie 🔥</span>
+        <span class="val" id="streak-count">0</span>
+      </div>
+      <div class="score-item">
+        <span>Gesamt</span>
+        <span class="val" id="total-count">0</span>
+      </div>
+    </div>
+
+    <!-- 20er Feld -->
+    <div class="field-wrapper">
+      <div class="field-frame">
+        <div class="field-row" id="row-1"></div>
+        <div class="field-row" id="row-2"></div>
+      </div>
+      <div class="field-cover" id="cover">
+        <span>🙈 Verdeckt!</span>
+        <span class="hint">(Klicken zum kurzen Aufdecken)</span>
+      </div>
+    </div>
+
+    <!-- Eingabe -->
+    <div class="equation">
+      <span class="math-symbol">Anzahl:</span>
+      <div class="input-wrapper">
+        <input 
+          type="number" 
+          id="count-input" 
+          class="input-box blue-box" 
+          min="0" 
+          max="20" 
+          placeholder="?" 
+          autocomplete="off" 
+          inputmode="numeric"
+          aria-label="Gesamtzahl der Punkte"
+        >
+      </div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="check-btn">Prüfen</button>
+      <button class="btn btn-secondary" id="peek-btn" style="display: none;">Nochmal ansehen</button>
+      <button class="btn btn-secondary" id="next-btn">Neue Aufgabe</button>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    let dotCount = 0;
+    let timerDuration = 0;
+    let timerTimeout = null;
+    let correctTotal = 0;
+    let currentStreak = 0;
+    let totalAttempts = 0;
+    let isTaskAnswered = false;
+
+    const row1 = document.getElementById('row-1');
+    const row2 = document.getElementById('row-2');
+    const countInput = document.getElementById('count-input');
+    const cover = document.getElementById('cover');
+    const feedback = document.getElementById('feedback');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const peekBtn = document.getElementById('peek-btn');
+    const timerBtns = document.querySelectorAll('.timer-btn');
+
+    const correctCountEl = document.getElementById('correct-count');
+    const streakCountEl = document.getElementById('streak-count');
+    const totalCountEl = document.getElementById('total-count');
+
+    // Timer selection
+    timerBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        timerBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        timerDuration = parseInt(btn.dataset.time, 10);
+        peekBtn.style.display = timerDuration > 0 ? 'inline-flex' : 'none';
+        generateNewTask();
+      });
+    });
+
+    function createRow(container, startIndex) {
+      container.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        if (i === 5) {
+          const gap = document.createElement('div');
+          gap.className = 'group-gap';
+          container.appendChild(gap);
+        }
+
+        const dotIndex = startIndex + i;
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+        if (dotIndex < dotCount) {
+          dot.classList.add('blue');
+        } else {
+          dot.classList.add('empty');
+        }
+        container.appendChild(dot);
+      }
+    }
+
+    function showCover() {
+      cover.classList.add('active');
+    }
+
+    function hideCover() {
+      cover.classList.remove('active');
+    }
+
+    function peek() {
+      hideCover();
+      if (timerDuration > 0) {
+        clearTimeout(timerTimeout);
+        timerTimeout = setTimeout(showCover, 1200);
+      }
+    }
+
+    function generateNewTask() {
+      if (timerTimeout) clearTimeout(timerTimeout);
+
+      let newCount;
+      do {
+        newCount = Math.floor(Math.random() * 20) + 1; // 1 bis 20
+      } while (newCount === dotCount);
+
+      dotCount = newCount;
+      isTaskAnswered = false;
+
+      createRow(row1, 0);
+      createRow(row2, 10);
+
+      countInput.value = '';
+      countInput.disabled = false;
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+      hideCover();
+
+      if (timerDuration > 0) {
+        timerTimeout = setTimeout(showCover, timerDuration);
+      }
+
+      countInput.focus();
+    }
+
+    function checkAnswer() {
+      if (isTaskAnswered) {
+        generateNewTask();
+        return;
+      }
+
+      const userVal = parseInt(countInput.value, 10);
+
+      if (isNaN(userVal)) {
+        feedback.textContent = '⚠️ Bitte gib eine Zahl ein!';
+        feedback.className = 'feedback error';
+        sounds.playError();
+        return;
+      }
+
+      totalAttempts++;
+      totalCountEl.textContent = totalAttempts;
+      hideCover();
+
+      if (userVal === dotCount) {
+        correctTotal++;
+        currentStreak++;
+        correctCountEl.textContent = correctTotal;
+        streakCountEl.textContent = currentStreak;
+
+        recordTaskSolved('wie_viele');
+        sounds.playSuccess();
+
+        feedback.textContent = `🎉 Genau richtig! Es sind ${dotCount} Punkte!`;
+        feedback.className = 'feedback success';
+        isTaskAnswered = true;
+
+        setTimeout(() => {
+          if (isTaskAnswered) {
+            generateNewTask();
+          }
+        }, 1300);
+      } else {
+        currentStreak = 0;
+        streakCountEl.textContent = currentStreak;
+        sounds.playError();
+
+        feedback.textContent = `❌ Es sind ${userVal > dotCount ? 'weniger' : 'mehr'} als ${userVal}. Schau noch einmal!`;
+        feedback.className = 'feedback error';
+      }
+    }
+
+    checkBtn.addEventListener('click', checkAnswer);
+    nextBtn.addEventListener('click', generateNewTask);
+    peekBtn.addEventListener('click', peek);
+    cover.addEventListener('click', peek);
+
+    countInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        checkAnswer();
+      }
+    });
+
+    generateNewTask();
+  </script>
+</body>
+</html>

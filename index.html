@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blitzrechnen – Das Zahlenbuch (Klasse 1)</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .hub-container {
+      max-width: 960px;
+      width: 100%;
+    }
+
+    .hero-header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb, #3b82f6);
+      color: white;
+      border-radius: var(--radius-lg);
+      padding: 36px 24px;
+      margin-bottom: 32px;
+      text-align: center;
+      box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-header h1 {
+      color: #ffffff;
+      font-size: 2.6rem;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-header p {
+      font-size: 1.2rem;
+      color: #e0e7ff;
+      max-width: 650px;
+      margin: 0 auto 16px auto;
+    }
+
+    .stars-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      padding: 10px 24px;
+      border-radius: 9999px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* Grid of Tasks */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-color);
+      padding: 24px 20px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.04);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--primary);
+      box-shadow: 0 16px 24px -6px rgba(37, 99, 235, 0.15);
+    }
+
+    .card-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #475569;
+      margin-bottom: 12px;
+    }
+
+    .card-icon {
+      font-size: 2.4rem;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      font-size: 1.35rem;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.45;
+      margin-bottom: 16px;
+      flex-grow: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.95rem;
+    }
+
+    .card-footer span.arrow {
+      font-size: 1.2rem;
+      transition: transform 0.2s;
+    }
+
+    .card:hover .card-footer span.arrow {
+      transform: translateX(4px);
+    }
+
+    .solved-pill {
+      font-size: 0.8rem;
+      color: #16a34a;
+      background: #dcfce7;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hub-container">
+    <div class="hero-header">
+      <h1>⚡ Blitzrechnen 1</h1>
+      <p>Trainiere alle Grundaufgaben aus dem <strong>Zahlenbuch (Klasse 1)</strong> mit dem Zwanzigerfeld!</p>
+      <div class="stars-banner">
+        <span>⭐ Gesammelte Sterne:</span>
+        <span id="global-stars-count">0</span>
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <!-- 1. Wie viele? -->
+      <a href="wie-viele.html" class="card">
+        <div>
+          <span class="card-badge">Blitzblick</span>
+          <div class="card-icon">👀</div>
+          <h2>Wie viele?</h2>
+          <p>Erfasse die Anzahl der Punkte am 20er-Feld auf einen Blick – optional mit Blitz-Timer!</p>
+        </div>
+        <div class="card-footer">
+          <span>Jetzt üben</span>
+          <span class="arrow">→</span>
+        </div>
+      </a>
+
+      <!-- 2. Immer 10 -->
+      <a href="immer-10.html" class="card">
+        <div>
+          <span class="card-badge">Zehnerzerlegung</span>
+          <div class="card-icon">🔟</div>
+          <h2>Immer 10</h2>
+          <p>Verliebte Zahlen! Finde die Partnerzahlen, die zusammen immer 10 ergeben.</p>
+        </div>
+        <div class="card-footer">
+          <span>Jetzt üben</span>
+          <span class="arrow">→</span>
+        </div>
+      </a>
+
+      <!-- 3. Immer 20 -->
+      <a href="immer-20.html" class="card">
+        <div>
+          <span class="card-badge">Zwanzigerzerlegung</span>
+          <div class="card-icon">🔴🔵</div>
+          <h2>Immer 20</h2>
+          <p>20 Punkte am 20er-Feld: Zähle blaue und rote Punkte. Zusammen immer 20!</p>
+        </div>
+        <div class="card-footer">
+          <span>Jetzt üben</span>
+          <span class="arrow">→</span>
+        </div>
+      </a>
+
+      <!-- 4. Kraft der 5 -->
+      <a href="kraft-der-5.html" class="card">
+        <div>
+          <span class="card-badge">Fünfer-Struktur</span>
+          <div class="card-icon">🖐️</div>
+          <h2>Kraft der 5</h2>
+          <p>Nutze die Fünferblöcke (5+, 10+, 15+), um Mengen blitzschnell zu bestimmen.</p>
+        </div>
+        <div class="card-footer">
+          <span>Jetzt üben</span>
+          <span class="arrow">→</span>
+        </div>
+      </a>
+
+      <!-- 5. Verdoppeln und Halbieren -->
+      <a href="verdoppeln-halbieren.html" class="card">
+        <div>
+          <span class="card-badge">Spiegelbilder</span>
+          <div class="card-icon">🪞</div>
+          <h2>Verdoppeln & Halbieren</h2>
+          <p>Das Doppelte von 1 bis 10 und die Hälfte von geraden Zahlen bis 20.</p>
+        </div>
+        <div class="card-footer">
+          <span>Jetzt üben</span>
+          <span class="arrow">→</span>
+        </div>
+      </a>
+
+      <!-- 6. Zehner und Einer -->
+      <a href="zehner-einer.html" class="card">
+        <div>
+          <span class="card-badge">Stellenwert</span>
+          <div class="card-icon">🧱</div>
+          <h2>Zehner und Einer</h2>
+          <p>Ein voller Zehner plus Einer: 10 + 4 = 14. Verstehe den Aufbau der Zahlen bis 20.</p>
+        </div>
+        <div class="card-footer">
+          <span>Jetzt üben</span>
+          <span class="arrow">→</span>
+        </div>
+      </a>
+
+      <!-- 7. Zwergen- und Riesenaufgaben -->
+      <a href="zwerge-riesen.html" class="card">
+        <div>
+          <span class="card-badge">Verwandte Aufgaben</span>
+          <div class="card-icon">🧙‍♂️</div>
+          <h2>Zwerg & Riese</h2>
+          <p>Kleine Aufgabe hilft der großen: 3 + 4 = 7 → 13 + 4 = 17!</p>
+        </div>
+        <div class="card-footer">
+          <span>Jetzt üben</span>
+          <span class="arrow">→</span>
+        </div>
+      </a>
+
+      <!-- 8. Einfache Plus- und Minusaufgaben -->
+      <a href="plus-minus.html" class="card">
+        <div>
+          <span class="card-badge">Grundrechnen</span>
+          <div class="card-icon">➕➖</div>
+          <h2>Plus & Minus</h2>
+          <p>Einfache Plus- und Minusaufgaben im 20er-Raum ohne Zehnerübergang.</p>
+        </div>
+        <div class="card-footer">
+          <span>Jetzt üben</span>
+          <span class="arrow">→</span>
+        </div>
+      </a>
+
+      <!-- 9. Zehnerstopp (Über die 10) -->
+      <a href="zehnerstopp.html" class="card">
+        <div>
+          <span class="card-badge">Schrittweises Rechnen</span>
+          <div class="card-icon">🛑</div>
+          <h2>Über die 10</h2>
+          <p>Zehnerstopp: Erst bis zur 10 und dann den Rest weiterrechnen (z.B. 8 + 2 + 3 = 13).</p>
+        </div>
+        <div class="card-footer">
+          <span>Jetzt üben</span>
+          <span class="arrow">→</span>
+        </div>
+      </a>
+
+      <!-- 10. Ergänzen bis 20 -->
+      <a href="ergaenzen-20.html" class="card">
+        <div>
+          <span class="card-badge">Ergänzungsaufgaben</span>
+          <div class="card-icon">🎯</div>
+          <h2>Ergänzen bis 20</h2>
+          <p>Wie viel fehlt noch bis zur 20? 14 + ___ = 20.</p>
+        </div>
+        <div class="card-footer">
+          <span>Jetzt üben</span>
+          <span class="arrow">→</span>
+        </div>
+      </a>
+
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+</body>
+</html>

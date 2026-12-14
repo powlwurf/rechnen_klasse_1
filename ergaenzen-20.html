@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ergänzen bis 20 – Blitzrechnen</title>
+  <link rel="stylesheet" href="common.css">
+</head>
+<body>
+
+  <div class="nav-header">
+    <a href="index.html" class="back-link">← Zur Übersicht</a>
+    <div class="stars-badge">⭐ <span id="global-stars-count">0</span></div>
+  </div>
+
+  <div class="container">
+    <header>
+      <h1>🎯 Ergänzen bis 20</h1>
+      <p class="subtitle">Wie viele Punkte fehlen noch bis zur vollen 20?</p>
+    </header>
+
+    <div class="score-board">
+      <div class="score-item">
+        <span>Richtig</span>
+        <span class="val" id="correct-count">0</span>
+      </div>
+      <div class="score-item">
+        <span>Serie 🔥</span>
+        <span class="val" id="streak-count">0</span>
+      </div>
+      <div class="score-item">
+        <span>Gesamt</span>
+        <span class="val" id="total-count">0</span>
+      </div>
+    </div>
+
+    <!-- 20er Feld: Vorhandene blaue Punkte, Rest leer -->
+    <div class="field-frame">
+      <div class="field-row" id="row-1"></div>
+      <div class="field-row" id="row-2"></div>
+    </div>
+
+    <!-- Gleichung: z.B. 14 + [ ? ] = 20 -->
+    <div class="equation">
+      <div class="input-wrapper">
+        <div class="badge-val" id="start-num-val" style="color: var(--blue-dot-dark); border-color: var(--blue-dot);">14</div>
+        <span class="input-label label-blue">Start</span>
+      </div>
+
+      <span class="math-symbol">+</span>
+
+      <div class="input-wrapper">
+        <input 
+          type="number" 
+          id="missing-input" 
+          class="input-box red-box" 
+          min="1" 
+          max="20" 
+          placeholder="?" 
+          autocomplete="off" 
+          inputmode="numeric"
+          aria-label="Fehlende Punkte bis 20"
+        >
+        <span class="input-label label-red">Fehlt</span>
+      </div>
+
+      <span class="math-symbol">=</span>
+
+      <div class="input-wrapper">
+        <div class="badge-val">20</div>
+        <span class="input-label">Ziel</span>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="check-btn">Prüfen</button>
+      <button class="btn btn-secondary" id="next-btn">Neue Aufgabe</button>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    let startNum = 14; // 1 to 19
+    let missingNum = 6;
+    let correctTotal = 0;
+    let currentStreak = 0;
+    let totalAttempts = 0;
+    let isTaskAnswered = false;
+
+    const row1 = document.getElementById('row-1');
+    const row2 = document.getElementById('row-2');
+    const startNumValEl = document.getElementById('start-num-val');
+    const missingInput = document.getElementById('missing-input');
+    const feedback = document.getElementById('feedback');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+
+    const correctCountEl = document.getElementById('correct-count');
+    const streakCountEl = document.getElementById('streak-count');
+    const totalCountEl = document.getElementById('total-count');
+
+    function createRow(container, startIndex) {
+      container.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        if (i === 5) {
+          const gap = document.createElement('div');
+          gap.className = 'group-gap';
+          container.appendChild(gap);
+        }
+
+        const dotIndex = startIndex + i;
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+        if (dotIndex < startNum) {
+          dot.classList.add('blue');
+        } else {
+          dot.classList.add('empty');
+        }
+        container.appendChild(dot);
+      }
+    }
+
+    function revealMissing() {
+      // Show missing dots in red
+      const dots1 = row1.querySelectorAll('.dot');
+      const dots2 = row2.querySelectorAll('.dot');
+      const allDots = [...dots1, ...dots2];
+      allDots.forEach((dot, index) => {
+        if (index >= startNum) {
+          dot.classList.remove('empty');
+          dot.classList.add('red');
+        }
+      });
+    }
+
+    function generateNewTask() {
+      let newStart;
+      do {
+        newStart = Math.floor(Math.random() * 19) + 1; // 1 bis 19
+      } while (newStart === startNum);
+
+      startNum = newStart;
+      missingNum = 20 - startNum;
+      isTaskAnswered = false;
+
+      startNumValEl.textContent = startNum;
+
+      createRow(row1, 0);
+      createRow(row2, 10);
+
+      missingInput.value = '';
+      missingInput.disabled = false;
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+
+      missingInput.focus();
+    }
+
+    function checkAnswer() {
+      if (isTaskAnswered) {
+        generateNewTask();
+        return;
+      }
+
+      const userVal = parseInt(missingInput.value, 10);
+
+      if (isNaN(userVal)) {
+        feedback.textContent = '⚠️ Bitte trage die fehlende Zahl ein!';
+        feedback.className = 'feedback error';
+        sounds.playError();
+        return;
+      }
+
+      totalAttempts++;
+      totalCountEl.textContent = totalAttempts;
+
+      if (userVal === missingNum) {
+        correctTotal++;
+        currentStreak++;
+        correctCountEl.textContent = correctTotal;
+        streakCountEl.textContent = currentStreak;
+
+        revealMissing();
+        recordTaskSolved('ergaenzen_20');
+        sounds.playSuccess();
+
+        feedback.textContent = `🎉 Bravo! ${startNum} + ${missingNum} = 20!`;
+        feedback.className = 'feedback success';
+        isTaskAnswered = true;
+
+        setTimeout(() => {
+          if (isTaskAnswered) {
+            generateNewTask();
+          }
+        }, 1300);
+      } else {
+        currentStreak = 0;
+        streakCountEl.textContent = currentStreak;
+        sounds.playError();
+
+        if (startNum + userVal < 20) {
+          feedback.textContent = `❌ ${startNum} + ${userVal} ist noch zu wenig (${startNum + userVal}). Da fehlt noch etwas!`;
+        } else {
+          feedback.textContent = `❌ ${startNum} + ${userVal} ist zu viel (${startNum + userVal}). Zähle die leeren Felder nach!`;
+        }
+        feedback.className = 'feedback error';
+      }
+    }
+
+    checkBtn.addEventListener('click', checkAnswer);
+    nextBtn.addEventListener('click', generateNewTask);
+
+    missingInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        checkAnswer();
+      }
+    });
+
+    generateNewTask();
+  </script>
+</body>
+</html>

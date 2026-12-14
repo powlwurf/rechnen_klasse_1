@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plus & Minus – Blitzrechnen</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .mode-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .mode-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 2px solid var(--border-color);
+      background: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="nav-header">
+    <a href="index.html" class="back-link">← Zur Übersicht</a>
+    <div class="stars-badge">⭐ <span id="global-stars-count">0</span></div>
+  </div>
+
+  <div class="container">
+    <header>
+      <h1>➕➖ Einfache Plus- und Minusaufgaben</h1>
+      <p class="subtitle">Rechne im Zahlenraum bis 20 ohne Zehnerübergang!</p>
+    </header>
+
+    <div class="mode-toggle">
+      <button class="mode-btn active" data-mode="gemischt">🎲 Gemischt</button>
+      <button class="mode-btn" data-mode="plus">➕ Plus</button>
+      <button class="mode-btn" data-mode="minus">➖ Minus</button>
+    </div>
+
+    <div class="score-board">
+      <div class="score-item">
+        <span>Richtig</span>
+        <span class="val" id="correct-count">0</span>
+      </div>
+      <div class="score-item">
+        <span>Serie 🔥</span>
+        <span class="val" id="streak-count">0</span>
+      </div>
+      <div class="score-item">
+        <span>Gesamt</span>
+        <span class="val" id="total-count">0</span>
+      </div>
+    </div>
+
+    <!-- 20er Feld -->
+    <div class="field-frame">
+      <div class="field-row" id="row-1"></div>
+      <div class="field-row" id="row-2"></div>
+    </div>
+
+    <!-- Gleichung -->
+    <div class="equation">
+      <span id="equation-text" class="math-symbol">12 + 4 =</span>
+      <div class="input-wrapper">
+        <input 
+          type="number" 
+          id="answer-input" 
+          class="input-box" 
+          placeholder="?" 
+          autocomplete="off" 
+          inputmode="numeric"
+          aria-label="Ergebnis"
+        >
+        <span class="input-label">Ergebnis</span>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="check-btn">Prüfen</button>
+      <button class="btn btn-secondary" id="next-btn">Neue Aufgabe</button>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    let modeSetting = 'gemischt';
+    let currentOp = '+';
+    let firstNum = 12;
+    let secondNum = 5;
+    let correctTotal = 0;
+    let currentStreak = 0;
+    let totalAttempts = 0;
+    let isTaskAnswered = false;
+
+    const row1 = document.getElementById('row-1');
+    const row2 = document.getElementById('row-2');
+    const equationText = document.getElementById('equation-text');
+    const answerInput = document.getElementById('answer-input');
+    const feedback = document.getElementById('feedback');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const modeBtns = document.querySelectorAll('.mode-btn');
+
+    const correctCountEl = document.getElementById('correct-count');
+    const streakCountEl = document.getElementById('streak-count');
+    const totalCountEl = document.getElementById('total-count');
+
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        modeBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        modeSetting = btn.dataset.mode;
+        generateNewTask();
+      });
+    });
+
+    function createRow(container, startIndex) {
+      container.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        if (i === 5) {
+          const gap = document.createElement('div');
+          gap.className = 'group-gap';
+          container.appendChild(gap);
+        }
+
+        const dotIndex = startIndex + i;
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+
+        if (currentOp === '+') {
+          if (dotIndex < firstNum) {
+            dot.classList.add('blue');
+          } else if (dotIndex < firstNum + secondNum) {
+            dot.classList.add('red');
+          } else {
+            dot.classList.add('empty');
+          }
+        } else {
+          // Minus: firstNum dots, the last secondNum are red
+          if (dotIndex < firstNum - secondNum) {
+            dot.classList.add('blue');
+          } else if (dotIndex < firstNum) {
+            dot.classList.add('red'); // abgezogene Punkte
+          } else {
+            dot.classList.add('empty');
+          }
+        }
+        container.appendChild(dot);
+      }
+    }
+
+    function generateNewTask() {
+      if (modeSetting === 'gemischt') {
+        currentOp = Math.random() > 0.5 ? '+' : '-';
+      } else {
+        currentOp = modeSetting === 'plus' ? '+' : '-';
+      }
+
+      isTaskAnswered = false;
+
+      if (currentOp === '+') {
+        // Keine Zehnerüberschreitung: Einer summe <= 9 oder Start im 10er Raum
+        const hasTen = Math.random() > 0.4;
+        const e1 = Math.floor(Math.random() * 6) + 1; // 1..6
+        const e2 = Math.floor(Math.random() * (9 - e1)) + 1; // 1..(9-e1)
+        firstNum = hasTen ? (10 + e1) : e1;
+        secondNum = e2;
+      } else {
+        // Minus ohne Zehnerunterschreitung
+        const hasTen = Math.random() > 0.4;
+        const e1 = Math.floor(Math.random() * 7) + 2; // 2..8
+        const e2 = Math.floor(Math.random() * (e1 - 1)) + 1; // 1..(e1-1)
+        firstNum = hasTen ? (10 + e1) : e1;
+        secondNum = e2;
+      }
+
+      equationText.textContent = `${firstNum} ${currentOp} ${secondNum} =`;
+
+      createRow(row1, 0);
+      createRow(row2, 10);
+
+      answerInput.value = '';
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+
+      answerInput.focus();
+    }
+
+    function checkAnswer() {
+      if (isTaskAnswered) {
+        generateNewTask();
+        return;
+      }
+
+      const userVal = parseInt(answerInput.value, 10);
+
+      if (isNaN(userVal)) {
+        feedback.textContent = '⚠️ Bitte trage das Ergebnis ein!';
+        feedback.className = 'feedback error';
+        sounds.playError();
+        return;
+      }
+
+      totalAttempts++;
+      totalCountEl.textContent = totalAttempts;
+
+      const expected = (currentOp === '+') ? (firstNum + secondNum) : (firstNum - secondNum);
+
+      if (userVal === expected) {
+        correctTotal++;
+        currentStreak++;
+        correctCountEl.textContent = correctTotal;
+        streakCountEl.textContent = currentStreak;
+
+        recordTaskSolved('plus_minus');
+        sounds.playSuccess();
+
+        feedback.textContent = `🎉 Richtig gerechnet! ${firstNum} ${currentOp} ${secondNum} = ${expected}!`;
+        feedback.className = 'feedback success';
+        isTaskAnswered = true;
+
+        setTimeout(() => {
+          if (isTaskAnswered) {
+            generateNewTask();
+          }
+        }, 1300);
+      } else {
+        currentStreak = 0;
+        streakCountEl.textContent = currentStreak;
+        sounds.playError();
+
+        feedback.textContent = `❌ Nicht ganz. Rechne noch einmal in Ruhe nach!`;
+        feedback.className = 'feedback error';
+      }
+    }
+
+    checkBtn.addEventListener('click', checkAnswer);
+    nextBtn.addEventListener('click', generateNewTask);
+
+    answerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        checkAnswer();
+      }
+    });
+
+    generateNewTask();
+  </script>
+</body>
+</html>
