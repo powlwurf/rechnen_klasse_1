@@ -15,15 +15,17 @@
     }
 
     .timer-btn {
-      padding: 8px 14px;
+      padding: 8px 12px;
+      min-height: 40px;
       border-radius: 8px;
       border: 2px solid var(--border-color);
       background: #ffffff;
       font-weight: 700;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: clamp(0.75rem, 2.8vw, 0.9rem);
       color: var(--text-muted);
       transition: all 0.2s;
+      flex: 1 1 auto;
     }
 
     .timer-btn.active {

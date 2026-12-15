@@ -33,16 +33,17 @@
 
     .mini-row {
       display: flex;
-      gap: 4px;
+      gap: clamp(2px, 1vw, 4px);
       justify-content: center;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .mini-dot {
-      width: 22px;
-      height: 22px;
+      width: clamp(16px, 4vw, 22px);
+      height: clamp(16px, 4vw, 22px);
       border-radius: 50%;
       background: #e2e8f0;
+      flex-shrink: 0;
     }
 
     .mini-dot.blue {

@@ -10,25 +10,27 @@
       background: #f8fafc;
       border: 2px solid var(--border-color);
       border-radius: var(--radius-md);
-      padding: 16px;
-      margin-bottom: 24px;
+      padding: clamp(10px, 3vw, 16px);
+      margin-bottom: 20px;
       display: inline-block;
+      max-width: 100%;
     }
 
     .step-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      font-size: 1.5rem;
+      gap: clamp(6px, 2vw, 10px);
+      font-size: clamp(1.15rem, 4.5vw, 1.5rem);
       font-weight: 700;
       margin: 8px 0;
+      flex-wrap: wrap;
     }
 
     .step-input {
-      width: 58px;
-      height: 58px;
-      font-size: 1.8rem;
+      width: clamp(48px, 12vw, 58px);
+      height: clamp(48px, 12vw, 58px);
+      font-size: clamp(1.3rem, 4vw, 1.8rem);
     }
   </style>
 </head>
